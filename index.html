@@ -3,51 +3,140 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-    <title>Licht</title>
+    <title>WM 2026 – Deine Flagge</title>
     <style>
+        *, *::before, *::after { box-sizing: border-box; }
         html, body {
             margin: 0; padding: 0; height: 100%;
-            background: #ffffff;
-            overflow: hidden;
+            background: #111;
+            color: #fff;
+            font-family: sans-serif;
             -webkit-user-select: none; user-select: none;
+            overflow: hidden;
         }
-        #screen {
+
+        #selection {
             height: 100vh;
             display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #selection h2 {
+            text-align: center;
+            margin: 16px 0 8px;
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+            color: #eee;
+        }
+        #grid {
+            flex: 1;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding: 8px;
+        }
+        .country-btn {
+            background: #222;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 8px;
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
+            gap: 6px;
             cursor: pointer;
+            color: #fff;
         }
-        #hint {
-            color: #ccc;
-            font-family: sans-serif;
-            font-size: 0.9rem;
+        .country-btn:active { background: #444; }
+        .flag-emoji { font-size: 2rem; }
+        .country-name { font-size: 0.7rem; text-align: center; }
+
+        #display {
+            position: fixed;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 24px;
         }
-        body.dark { background: #000000; }
-        body.dark #hint { color: #333; }
+        #display.visible { display: flex; }
+        #back-hint {
+            color: rgba(255,255,255,0.45);
+            font-size: 0.8rem;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+        }
     </style>
 </head>
 <body>
-<div id="screen">
-    <span id="hint">Tippen zum Aus-/Einschalten</span>
+
+<div id="selection">
+    <h2>🏆 Wähle dein Land</h2>
+    <div id="grid"></div>
+</div>
+
+<div id="display">
+    <span id="back-hint">Tippen zum Zurück</span>
 </div>
 
 <script>
-    const screen = document.getElementById('screen');
+    const countries = [
+        { name: 'Deutschland',      code: 'de',     emoji: '🇩🇪' },
+        { name: 'Frankreich',       code: 'fr',     emoji: '🇫🇷' },
+        { name: 'Spanien',          code: 'es',     emoji: '🇪🇸' },
+        { name: 'Niederlande',      code: 'nl',     emoji: '🇳🇱' },
+        { name: 'Belgien',          code: 'be',     emoji: '🇧🇪' },
+        { name: 'Schweden',         code: 'se',     emoji: '🇸🇪' },
+        { name: 'Österreich',       code: 'at',     emoji: '🇦🇹' },
+        { name: 'Tschechien',       code: 'cz',     emoji: '🇨🇿' },
+        { name: 'Norwegen',         code: 'no',     emoji: '🇳🇴' },
+        { name: 'Bosnien',          code: 'ba',     emoji: '🇧🇦' },
+        { name: 'England',          code: 'gb-eng', emoji: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' },
+        { name: 'Schweiz',          code: 'ch',     emoji: '🇨🇭' },
+        { name: 'Portugal',         code: 'pt',     emoji: '🇵🇹' },
+        { name: 'Kroatien',         code: 'hr',     emoji: '🇭🇷' },
+        { name: 'USA',              code: 'us',     emoji: '🇺🇸' },
+        { name: 'Kanada',           code: 'ca',     emoji: '🇨🇦' },
+        { name: 'Mexiko',           code: 'mx',     emoji: '🇲🇽' },
+        { name: 'Argentinien',      code: 'ar',     emoji: '🇦🇷' },
+        { name: 'Paraguay',         code: 'py',     emoji: '🇵🇾' },
+        { name: 'Ecuador',          code: 'ec',     emoji: '🇪🇨' },
+        { name: 'Kolumbien',        code: 'co',     emoji: '🇨🇴' },
+        { name: 'Kap Verde',        code: 'cv',     emoji: '🇨🇻' },
+        { name: 'Brasilien',        code: 'br',     emoji: '🇧🇷' },
+        { name: 'Senegal',          code: 'sn',     emoji: '🇸🇳' },
+        { name: 'Marokko',          code: 'ma',     emoji: '🇲🇦' },
+        { name: 'Südafrika',        code: 'za',     emoji: '🇿🇦' },
+        { name: 'Elfenbeinküste',   code: 'ci',     emoji: '🇨🇮' },
+        { name: 'Ghana',            code: 'gh',     emoji: '🇬🇭' },
+        { name: 'Algerien',         code: 'dz',     emoji: '🇩🇿' },
+        { name: 'DR Kongo',         code: 'cd',     emoji: '🇨🇩' },
+        { name: 'Ägypten',          code: 'eg',     emoji: '🇪🇬' },
+        { name: 'Südkorea',         code: 'kr',     emoji: '🇰🇷' },
+        { name: 'Japan',            code: 'jp',     emoji: '🇯🇵' },
+        { name: 'Australien',       code: 'au',     emoji: '🇦🇺' },
+        { name: 'Mauretanien',      code: 'mr',     emoji: '🇲🇷' },
+    ];
 
-    // Helligkeit aufs Maximum (wo unterstützt)
-    function tryFullBright() {
-        const meta = document.createElement('meta');
-        meta.name = 'theme-color';
-        meta.content = '#ffffff';
-        document.head.appendChild(meta);
-    }
-    tryFullBright();
+    const grid = document.getElementById('grid');
+    const display = document.getElementById('display');
 
-    // Tippen schaltet zwischen hell und dunkel um
-    screen.addEventListener('click', () => {
-        document.body.classList.toggle('dark');
+    countries.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'country-btn';
+        btn.innerHTML = `<span class="flag-emoji">${c.emoji}</span><span class="country-name">${c.name}</span>`;
+        btn.addEventListener('click', () => {
+            display.style.backgroundImage = `url(https://flagcdn.com/w1280/${c.code}.png)`;
+            display.classList.add('visible');
+        });
+        grid.appendChild(btn);
     });
+
+    display.addEventListener('click', () => display.classList.remove('visible'));
 </script>
+
 </body>
 </html>
