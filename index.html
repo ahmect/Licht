@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Licht</title>
+    <style>
+        html, body {
+            margin: 0; padding: 0; height: 100%;
+            background: #ffffff;
+            overflow: hidden;
+            -webkit-user-select: none; user-select: none;
+        }
+        #screen {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        #hint {
+            color: #ccc;
+            font-family: sans-serif;
+            font-size: 0.9rem;
+        }
+        body.dark { background: #000000; }
+        body.dark #hint { color: #333; }
+    </style>
+</head>
+<body>
+<div id="screen">
+    <span id="hint">Tippen zum Aus-/Einschalten</span>
+</div>
+
+<script>
+    const screen = document.getElementById('screen');
+
+    // Helligkeit aufs Maximum (wo unterstützt)
+    function tryFullBright() {
+        const meta = document.createElement('meta');
+        meta.name = 'theme-color';
+        meta.content = '#ffffff';
+        document.head.appendChild(meta);
+    }
+    tryFullBright();
+
+    // Tippen schaltet zwischen hell und dunkel um
+    screen.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+    });
+</script>
+</body>
+</html>
