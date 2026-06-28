@@ -7,7 +7,6 @@
     <style>
         html, body {
             margin: 0; padding: 0; height: 100%;
-            background: #ffffff;
             overflow: hidden;
             -webkit-user-select: none; user-select: none;
         }
@@ -17,13 +16,18 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            background: linear-gradient(to bottom,
+                #000000 33.33%,
+                #DD0000 33.33%, #DD0000 66.66%,
+                #FFCE00 66.66%
+            );
         }
         #hint {
-            color: #ccc;
+            color: rgba(255,255,255,0.5);
             font-family: sans-serif;
             font-size: 0.9rem;
         }
-        body.dark { background: #000000; }
+        body.dark #screen { background: #000000; }
         body.dark #hint { color: #333; }
     </style>
 </head>
@@ -35,11 +39,10 @@
 <script>
     const screen = document.getElementById('screen');
 
-    // Helligkeit aufs Maximum (wo unterstützt)
     function tryFullBright() {
         const meta = document.createElement('meta');
         meta.name = 'theme-color';
-        meta.content = '#ffffff';
+        meta.content = '#FFCE00';
         document.head.appendChild(meta);
     }
     tryFullBright();
